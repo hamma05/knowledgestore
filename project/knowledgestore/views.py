@@ -22,16 +22,26 @@ def home(request):
 
 def shop(request):
     query = request.GET.get('q', '')
+    selected_categories = [
+        category
+        for category in request.GET.getlist('category')
+        if category in dict(Book.CATEGORY_CHOICES)
+    ]
     if query:
         books = Book.objects.filter(
             models.Q(title__icontains=query) | models.Q(author__icontains=query)
         )
     else:
         books = Book.objects.all()
+    if selected_categories:
+        books = books.filter(category__in=selected_categories)
+
     context = {
         'books': books,
         'books_count': books.count(),
         'query': query,
+        'category_choices': Book.CATEGORY_CHOICES,
+        'selected_categories': selected_categories,
     }
     return render(request, 'shopi/shop.html', context)
 

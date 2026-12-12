@@ -1,5 +1,5 @@
 """
-Populate the database with Arabic Islamic books.
+Populate the database with the bookstore catalog.
 
 Run from the Django project directory with:
     python knowledgestore/popultatebd.py
@@ -64,12 +64,32 @@ BOOKS_DATA = [
     {"title": "العقيدة الواسطية", "author": "ابن تيمية", "price": 20.0, "urlimg": static_image("alwasitiya.jpg")},
     {"title": "الشفا بتعريف حقوق المصطفى", "author": "القاضي عياض", "price": 26.0, "urlimg": static_image("shifa.jpg")},
     {"title": "إحياء علوم الدين", "author": "الإمام الغزالي", "price": 120.0, "urlimg": static_image("ihya.jpg")},
+    {"title": "Don Quixote", "author": "Miguel de Cervantes", "price": 42.0, "category": "classic_literature"},
+    {"title": "Pride and Prejudice", "author": "Jane Austen", "price": 28.0, "category": "classic_literature"},
+    {"title": "Jane Eyre", "author": "Charlotte Brontë", "price": 31.0, "category": "classic_literature"},
+    {"title": "Moby-Dick", "author": "Herman Melville", "price": 36.0, "category": "classic_literature"},
+    {"title": "The Count of Monte Cristo", "author": "Alexandre Dumas", "price": 48.0, "category": "classic_literature"},
+    {"title": "The Republic", "author": "Plato", "price": 24.0, "category": "philosophy"},
+    {"title": "Meditations", "author": "Marcus Aurelius", "price": 19.0, "category": "philosophy"},
+    {"title": "Nicomachean Ethics", "author": "Aristotle", "price": 26.0, "category": "philosophy"},
+    {"title": "Discourse on Method", "author": "René Descartes", "price": 22.0, "category": "philosophy"},
+    {"title": "The Social Contract", "author": "Jean-Jacques Rousseau", "price": 25.0, "category": "philosophy"},
+    {"title": "The Kite Runner", "author": "Khaled Hosseini", "price": 38.0, "category": "modern_fiction"},
+    {"title": "A Thousand Splendid Suns", "author": "Khaled Hosseini", "price": 39.0, "category": "modern_fiction"},
+    {"title": "The Book Thief", "author": "Markus Zusak", "price": 35.0, "category": "modern_fiction"},
+    {"title": "The Alchemist", "author": "Paulo Coelho", "price": 29.0, "category": "modern_fiction"},
+    {"title": "The Midnight Library", "author": "Matt Haig", "price": 37.0, "category": "modern_fiction"},
+    {"title": "Leaves of Grass", "author": "Walt Whitman", "price": 24.0, "category": "poetry"},
+    {"title": "The Raven and Other Poems", "author": "Edgar Allan Poe", "price": 18.0, "category": "poetry"},
+    {"title": "Songs of Innocence and of Experience", "author": "William Blake", "price": 21.0, "category": "poetry"},
+    {"title": "The Waste Land", "author": "T. S. Eliot", "price": 20.0, "category": "poetry"},
+    {"title": "The Prophet", "author": "Kahlil Gibran", "price": 23.0, "category": "poetry"},
 ]
 
 
 def populate_database():
     print("=" * 60)
-    print("POPULATING DATABASE WITH ISLAMIC BOOKS")
+    print("POPULATING DATABASE WITH BOOKS")
     print("=" * 60)
     print()
 
@@ -79,6 +99,7 @@ def populate_database():
 
     for book_data in BOOKS_DATA:
         matching_books = Book.objects.filter(title=book_data["title"]).order_by("id")
+        category = book_data.get("category", "islamic_studies")
 
         if matching_books.exists():
             book = matching_books.first()
@@ -91,15 +112,17 @@ def populate_database():
 
             book.author = book_data["author"]
             book.price = book_data["price"]
-            book.urlimg = book_data["urlimg"]
-            book.save(update_fields=["author", "price", "urlimg"])
+            book.urlimg = book_data.get("urlimg", "")
+            book.category = category
+            book.save(update_fields=["author", "price", "urlimg", "category"])
             created = False
         else:
             book = Book.objects.create(
                 title=book_data["title"],
                 author=book_data["author"],
                 price=book_data["price"],
-                urlimg=book_data["urlimg"],
+                urlimg=book_data.get("urlimg", ""),
+                category=category,
             )
             created = True
 

@@ -9,9 +9,18 @@ class User(AbstractUser):
     phone_number = models.CharField(max_length=20, blank=True, null=True)
 
 class Book(models.Model):
+    CATEGORY_CHOICES = [
+        ("classic_literature", "Classic Literature"),
+        ("philosophy", "Philosophy"),
+        ("modern_fiction", "Modern Fiction"),
+        ("poetry", "Poetry"),
+        ("islamic_studies", "Islamic Studies"),
+    ]
+
     title=models.CharField(max_length=150)
     author= models.CharField(max_length=150)
     price=models.FloatField()
+    category=models.CharField(max_length=32, choices=CATEGORY_CHOICES, default="islamic_studies")
     image = models.ImageField(upload_to='books/', blank=True, null=True)
     urlimg = models.CharField(max_length=255, blank=True, null=True)
 

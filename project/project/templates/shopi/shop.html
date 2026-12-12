@@ -6,6 +6,8 @@
 <main class="flex-grow w-full px-margin-mobile md:px-margin-desktop max-w-container-max mx-auto py-margin-mobile md:py-margin-desktop flex flex-col md:flex-row gap-gutter">
 <aside class="w-full md:w-64 flex-shrink-0 mb-8 md:mb-0">
 <div class="sticky top-28 bg-surface-container-lowest ambient-shadow-lvl1 rounded-xl p-6 hide-scroll overflow-y-auto max-h-[calc(100vh-160px)]">
+<form method="get" action="{% url 'shop' %}">
+{% if query %}<input type="hidden" name="q" value="{{ query }}"/>{% endif %}
 <div class="flex items-center justify-between mb-6 pb-4 border-b border-outline-variant/30">
 <h2 class="text-title-lg font-title-lg text-on-surface">Filters</h2>
 <a href="{% url 'shop' %}" class="text-label-md font-label-md text-on-surface-variant hover:text-primary transition-colors underline">Clear All</a>
@@ -13,24 +15,15 @@
 <div class="mb-8">
 <h3 class="text-body-md font-body-md font-semibold text-on-surface mb-4">Genre</h3>
 <div class="space-y-3">
+{% for category_value, category_label in category_choices %}
 <label class="flex items-center gap-3 cursor-pointer group">
-<input class="form-checkbox h-4 w-4 text-primary border-outline-variant rounded-sm focus:ring-primary focus:ring-offset-surface" type="checkbox"/>
-<span class="text-body-md font-body-md text-on-surface-variant group-hover:text-on-surface transition-colors">Classic Literature</span>
+<input class="form-checkbox h-4 w-4 text-primary border-outline-variant rounded-sm focus:ring-primary focus:ring-offset-surface" type="checkbox" name="category" value="{{ category_value }}" onchange="this.form.submit()" {% if category_value in selected_categories %}checked{% endif %}/>
+<span class="text-body-md font-body-md text-on-surface-variant group-hover:text-on-surface transition-colors">{{ category_label }}</span>
 </label>
-<label class="flex items-center gap-3 cursor-pointer group">
-<input class="form-checkbox h-4 w-4 text-primary border-outline-variant rounded-sm focus:ring-primary focus:ring-offset-surface" type="checkbox"/>
-<span class="text-body-md font-body-md text-on-surface-variant group-hover:text-on-surface transition-colors">Philosophy</span>
-</label>
-<label class="flex items-center gap-3 cursor-pointer group">
-<input class="form-checkbox h-4 w-4 text-primary border-outline-variant rounded-sm focus:ring-primary focus:ring-offset-surface" type="checkbox"/>
-<span class="text-body-md font-body-md text-on-surface-variant group-hover:text-on-surface transition-colors">Modern Fiction</span>
-</label>
-<label class="flex items-center gap-3 cursor-pointer group">
-<input checked="" class="form-checkbox h-4 w-4 text-primary border-outline-variant rounded-sm focus:ring-primary focus:ring-offset-surface" type="checkbox"/>
-<span class="text-body-md font-body-md text-on-surface-variant group-hover:text-on-surface transition-colors">Poetry</span>
-</label>
+{% endfor %}
 </div>
 </div>
+</form>
 <div class="h-px w-full bg-outline-variant/30 mb-8 relative">
 <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-surface-container-lowest px-2">
 <span class="block w-1.5 h-1.5 rotate-45 bg-outline-variant"></span>
