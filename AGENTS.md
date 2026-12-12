@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Django bookstore project ("Knowledge Store"). Small, single dev, SQLite-backed. Frontend uses Tailwind CSS via CDN with a Knowledge Store design system.
+Django bookstore project ("Knowledge Store"). Small, single dev, SQLite-backed. Frontend uses locally built Tailwind CSS with a Knowledge Store design system.
 
 ## Layout & environment
 
@@ -13,13 +13,21 @@ Django bookstore project ("Knowledge Store"). Small, single dev, SQLite-backed. 
 
 - Run server: `python manage.py runserver`
 - Sanity check: `python manage.py check`
-- Seed DB (Arabic Islamic books): `python knowledgestore/popultatebd.py` — **not a management command**; standalone script that sets `DJANGO_SETTINGS_MODULE` itself and must run from `project\`. Idempotent (updates by title, removes duplicates). Reconfigures stdout to UTF-8 for Arabic titles — don't remove.
+- Seed DB catalog: `python knowledgestore/popultatebd.py` — **not a management command**; standalone script that sets `DJANGO_SETTINGS_MODULE` itself and must run from `project\`. Idempotent (updates by title, removes duplicates). Reconfigures stdout to UTF-8 for Arabic titles — don't remove.
+
+## Tailwind CSS (from repository root)
+
+- Install frontend dependencies: `npm install`
+- Build production CSS: `npm run build:css`
+- Watch and rebuild CSS during development: `npm run watch:css`
+- After building CSS, run `python manage.py collectstatic --noinput` from `project\` so WhiteNoise serves the latest stylesheet.
 
 ## Architecture
 
 - `project/` = Django project package (settings module `project.settings`). Project-level templates live at `project\templates\` (TEMPLATES `DIRS`); project-level static at `project\static\` (`knowledgestore\images\` = book covers). SQLite DB at `project\db.sqlite3`.
 - `knowledgestore/` = main app. Custom `User` (`AUTH_USER_MODEL = 'knowledgestore.User'`, adds `phone`, `address`, `code_postal`), plus `Book`, `Panier`, `Commande`, `CommandeBooks`. All views are function-based with `@login_required(login_url='login')`. After any model change: `makemigrations` + `migrate`.
-- Frontend uses Tailwind CSS via CDN with the Knowledge Store design system (Playfair Display + Inter fonts, Material Symbols icons).
+- Tailwind source and theme config are in `project\assets\css\tailwind.css` and `tailwind.config.js`; the build outputs `project\project\static\tailwind.css`, loaded by `base.html`. Template and form classes are scanned from `project\project\templates\` and `project\knowledgestore\`.
+- The frontend uses the Knowledge Store design system (Playfair Display + Inter fonts, Material Symbols icons).
 - `base.html` is the main template with sticky header (nav + search + cart + account), footer, and `{% block content %}` + `{% block extra_head %}` + `{% block extra_scripts %}` blocks.
 
 ## Routes

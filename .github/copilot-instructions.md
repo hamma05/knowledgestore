@@ -26,9 +26,18 @@ Run these from `project/`:
 - Collect static assets: `python manage.py collectstatic --noinput`
 - Seed the local catalog: `python knowledgestore/popultatebd.py`
 
+Run frontend commands from the repository root:
+
+- Install frontend dependencies: `npm install`
+- Build production Tailwind CSS: `npm run build:css`
+- Watch and rebuild Tailwind CSS: `npm run watch:css`
+
+After building CSS, run `python manage.py collectstatic --noinput` from
+`project/` so WhiteNoise serves the latest stylesheet.
+
 There is currently no dedicated test runner, lint configuration, formatter,
 or pre-commit configuration. Django's test command is the test entry point;
-`tests.py` is presently empty.
+`tests.py` contains shop category-filter tests.
 
 The seed script is a standalone Django script, not a management command.
 Run it only from `project/`; it sets `DJANGO_SETTINGS_MODULE` itself and
@@ -92,8 +101,10 @@ and view or remove those records through order routes.
 - The UI mixes English and French labels, and catalog data is primarily Arabic.
   Preserve Unicode data and the current mixed-language presentation when
   editing templates or seed data.
-- Tailwind is loaded from CDN and customized in `base.html`, not installed as a
-  local build pipeline. Use the existing Knowledge Store color and typography
+- Tailwind is built locally from `project/assets/css/tailwind.css` using
+  `tailwind.config.js` and outputs `project/project/static/tailwind.css`.
+  Content scanning includes project templates and app Python files (for form
+  widget classes). Use the existing Knowledge Store color and typography
   utility names and Material Symbols markup.
 - Search is title-author `icontains` filtering in `shop`; `/search/` is an alias
   to the same view.
