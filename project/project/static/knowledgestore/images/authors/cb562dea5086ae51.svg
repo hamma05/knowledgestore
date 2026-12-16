@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="320" viewBox="0 0 600 320" role="img" aria-label="Paulo Coelho">
+<rect width="600" height="320" fill="#344b45"/>
+<rect x="14" y="14" width="572" height="292" rx="8" fill="none" stroke="#e9c07c" stroke-width="2"/>
+<rect x="22" y="22" width="556" height="276" rx="6" fill="none" stroke="#e9c07c" stroke-width="1"/>
+<path d="M390 45 Q490 5 570 80 M380 58 Q480 28 565 98 M370 72 Q470 48 560 116" fill="none" stroke="#e9c07c" stroke-width="3"/><path d="M0 160 L100 125 190 160 280 116 370 160 470 126 600 163 V205 H0Z" fill="#e9c07c" opacity=".8"/>
+<text x="300" y="57" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" letter-spacing="3" fill="#e9c07c">MODERN FICTION</text>
+<text x="300" y="92" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" letter-spacing="2" fill="#e9c07c">AUTHOR</text>
+<text x="300" y="198" text-anchor="middle" font-family="Georgia, 'Noto Naskh Arabic', serif" font-size="39" font-weight="bold" fill="#fff8e8" direction="auto" unicode-bidi="plaintext">Paulo Coelho</text>
+<path d="M205 257 H395" stroke="#e9c07c" stroke-width="2"/>
+<text x="300" y="283" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" letter-spacing="2" fill="#e9c07c">KNOWLEDGE STORE</text>
+</svg>

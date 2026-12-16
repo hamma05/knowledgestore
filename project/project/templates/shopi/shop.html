@@ -23,7 +23,6 @@
 {% endfor %}
 </div>
 </div>
-</form>
 <div class="h-px w-full bg-outline-variant/30 mb-8 relative">
 <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-surface-container-lowest px-2">
 <span class="block w-1.5 h-1.5 rotate-45 bg-outline-variant"></span>
@@ -33,19 +32,36 @@
 <h3 class="text-body-md font-body-md font-semibold text-on-surface mb-4">Price</h3>
 <div class="space-y-3">
 <label class="flex items-center gap-3 cursor-pointer group">
-<input class="form-radio h-4 w-4 text-primary border-outline-variant focus:ring-primary focus:ring-offset-surface" name="price" type="radio"/>
-<span class="text-body-md font-body-md text-on-surface-variant group-hover:text-on-surface transition-colors">Under $50</span>
+<input class="form-radio h-4 w-4 text-primary border-outline-variant focus:ring-primary focus:ring-offset-surface" name="price" value="" type="radio" onchange="this.form.submit()" {% if not selected_price %}checked{% endif %}/>
+<span class="text-body-md font-body-md text-on-surface-variant group-hover:text-on-surface transition-colors">Any price</span>
 </label>
 <label class="flex items-center gap-3 cursor-pointer group">
-<input checked="" class="form-radio h-4 w-4 text-primary border-outline-variant focus:ring-primary focus:ring-offset-surface" name="price" type="radio"/>
-<span class="text-body-md font-body-md text-on-surface-variant group-hover:text-on-surface transition-colors">$50 - $150</span>
+<input class="form-radio h-4 w-4 text-primary border-outline-variant focus:ring-primary focus:ring-offset-surface" name="price" value="under_10" type="radio" onchange="this.form.submit()" {% if selected_price == 'under_10' %}checked{% endif %}/>
+<span class="text-body-md font-body-md text-on-surface-variant group-hover:text-on-surface transition-colors">Under 10 TND</span>
 </label>
 <label class="flex items-center gap-3 cursor-pointer group">
-<input class="form-radio h-4 w-4 text-primary border-outline-variant focus:ring-primary focus:ring-offset-surface" name="price" type="radio"/>
-<span class="text-body-md font-body-md text-on-surface-variant group-hover:text-on-surface transition-colors">Over $150</span>
+<input class="form-radio h-4 w-4 text-primary border-outline-variant focus:ring-primary focus:ring-offset-surface" name="price" value="10_to_30" type="radio" onchange="this.form.submit()" {% if selected_price == '10_to_30' %}checked{% endif %}/>
+<span class="text-body-md font-body-md text-on-surface-variant group-hover:text-on-surface transition-colors">10–30 TND</span>
+</label>
+<label class="flex items-center gap-3 cursor-pointer group">
+<input class="form-radio h-4 w-4 text-primary border-outline-variant focus:ring-primary focus:ring-offset-surface" name="price" value="30_to_50" type="radio" onchange="this.form.submit()" {% if selected_price == '30_to_50' %}checked{% endif %}/>
+<span class="text-body-md font-body-md text-on-surface-variant group-hover:text-on-surface transition-colors">30–50 TND</span>
+</label>
+<label class="flex items-center gap-3 cursor-pointer group">
+<input class="form-radio h-4 w-4 text-primary border-outline-variant focus:ring-primary focus:ring-offset-surface" name="price" value="50_to_80" type="radio" onchange="this.form.submit()" {% if selected_price == '50_to_80' %}checked{% endif %}/>
+<span class="text-body-md font-body-md text-on-surface-variant group-hover:text-on-surface transition-colors">50–80 TND</span>
+</label>
+<label class="flex items-center gap-3 cursor-pointer group">
+<input class="form-radio h-4 w-4 text-primary border-outline-variant focus:ring-primary focus:ring-offset-surface" name="price" value="80_to_100" type="radio" onchange="this.form.submit()" {% if selected_price == '80_to_100' %}checked{% endif %}/>
+<span class="text-body-md font-body-md text-on-surface-variant group-hover:text-on-surface transition-colors">80–100 TND</span>
+</label>
+<label class="flex items-center gap-3 cursor-pointer group">
+<input class="form-radio h-4 w-4 text-primary border-outline-variant focus:ring-primary focus:ring-offset-surface" name="price" value="over_100" type="radio" onchange="this.form.submit()" {% if selected_price == 'over_100' %}checked{% endif %}/>
+<span class="text-body-md font-body-md text-on-surface-variant group-hover:text-on-surface transition-colors">Over 100 TND</span>
 </label>
 </div>
 </div>
+</form>
 <div class="h-px w-full bg-outline-variant/30 mb-8 relative">
 <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-surface-container-lowest px-2">
 <span class="block w-1.5 h-1.5 rotate-45 bg-outline-variant"></span>
@@ -71,12 +87,17 @@
 </h1>
 <div class="flex items-center gap-3">
 <span class="text-label-md font-label-md text-on-surface-variant">Sort by:</span>
-<select class="bg-surface-container-lowest border-0 border-b border-outline-variant text-body-md font-body-md focus:ring-0 focus:border-primary py-1 pr-8 pl-0 cursor-pointer bg-transparent">
-<option>Curated Selection</option>
-<option>Newest Arrivals</option>
-<option>Price: Low to High</option>
-<option>Price: High to Low</option>
+<form method="get" action="{% url 'shop' %}">
+{% if query %}<input type="hidden" name="q" value="{{ query }}"/>{% endif %}
+{% for category in selected_categories %}<input type="hidden" name="category" value="{{ category }}"/>{% endfor %}
+{% if selected_price %}<input type="hidden" name="price" value="{{ selected_price }}"/>{% endif %}
+<select name="sort" onchange="this.form.submit()" class="bg-surface-container-lowest border-0 border-b border-outline-variant text-body-md font-body-md focus:ring-0 focus:border-primary py-1 pr-8 pl-0 cursor-pointer bg-transparent">
+<option value="curated" {% if selected_sort == 'curated' %}selected{% endif %}>Curated Selection</option>
+<option value="newest" {% if selected_sort == 'newest' %}selected{% endif %}>Newest Arrivals</option>
+<option value="price_asc" {% if selected_sort == 'price_asc' %}selected{% endif %}>Price: Low to High</option>
+<option value="price_desc" {% if selected_sort == 'price_desc' %}selected{% endif %}>Price: High to Low</option>
 </select>
+</form>
 </div>
 </div>
 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-gutter">

@@ -64,8 +64,9 @@ and removes duplicate title rows.
   live under `project/project/templates/shopi/`. `base.html` supplies the shared
   header, Tailwind design system, footer, and the `content`, `extra_head`, and
   `extra_scripts` blocks.
-- Static project assets are under `project/project/static/`; book cover assets
-  are under `project/project/static/knowledgestore/images/`. Uploaded covers use
+- Static project assets are under `project/project/static/`; book covers and
+  generated author artwork are under
+  `project/project/static/knowledgestore/images/`. Uploaded covers use
   `MEDIA_ROOT = project/media` and are served only in `DEBUG=True`.
 
 The domain flow is: browse/search `Book` records, add them to `Panier`, confirm

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="320" viewBox="0 0 600 320" role="img" aria-label="أبو بكر جابر الجزائري">
+<rect width="600" height="320" fill="#344353"/>
+<rect x="14" y="14" width="572" height="292" rx="8" fill="none" stroke="#e1c58c" stroke-width="2"/>
+<rect x="22" y="22" width="556" height="276" rx="6" fill="none" stroke="#e1c58c" stroke-width="1"/>
+<path d="M300 43 L320 70 355 78 330 103 335 138 300 122 265 138 270 103 245 78 280 70Z" fill="none" stroke="#e1c58c" stroke-width="2.5"/><circle cx="300" cy="91" r="63" fill="none" stroke="#e1c58c" stroke-width="1.5"/>
+<text x="300" y="57" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" letter-spacing="3" fill="#e1c58c">ISLAMIC STUDIES</text>
+<text x="300" y="92" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" letter-spacing="2" fill="#e1c58c">AUTHOR</text>
+<text x="300" y="198" text-anchor="middle" font-family="Georgia, 'Noto Naskh Arabic', serif" font-size="39" font-weight="bold" fill="#fff8e8" direction="auto" unicode-bidi="plaintext">أبو بكر جابر الجزائري</text>
+<path d="M205 257 H395" stroke="#e1c58c" stroke-width="2"/>
+<text x="300" y="283" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" letter-spacing="2" fill="#e1c58c">KNOWLEDGE STORE</text>
+</svg>

@@ -1,4 +1,7 @@
+import hashlib
+
 from django.test import TestCase
+from django.templatetags.static import static
 from .models import Book
 
 
@@ -47,3 +50,167 @@ class ShopCategoryFilterTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(list(response.context["books"]), [self.islamic_book])
+
+
+class ShopPriceFilterTests(TestCase):
+    def setUp(self):
+        self.books_by_price = {}
+        for price in (9.99, 10, 29.99, 30, 49.99, 50, 79.99, 80, 100, 100.01):
+            self.books_by_price[price] = Book.objects.create(
+                title=f"Book {price} TND",
+                author="Test Author",
+                price=price,
+            )
+
+    def test_shop_filters_prices_in_tnd_ranges(self):
+        expected_results = {
+            "under_10": [self.books_by_price[9.99]],
+            "10_to_30": [self.books_by_price[10], self.books_by_price[29.99]],
+            "30_to_50": [self.books_by_price[30], self.books_by_price[49.99]],
+            "50_to_80": [self.books_by_price[50], self.books_by_price[79.99]],
+            "80_to_100": [self.books_by_price[80], self.books_by_price[100]],
+            "over_100": [self.books_by_price[100.01]],
+        }
+
+        for price_range, expected_books in expected_results.items():
+            with self.subTest(price_range=price_range):
+                response = self.client.get("/shop/", {"price": price_range})
+
+                self.assertEqual(response.status_code, 200)
+                self.assertCountEqual(response.context["books"], expected_books)
+                self.assertEqual(response.context["selected_price"], price_range)
+
+    def test_shop_combines_price_category_and_search_filters(self):
+        book = self.books_by_price[50]
+        book.category = "philosophy"
+        book.save(update_fields=["category"])
+
+        response = self.client.get(
+            "/shop/",
+            {"price": "50_to_80", "category": "philosophy", "q": "Book 50"},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(list(response.context["books"]), [book])
+
+    def test_invalid_price_filter_does_not_filter_catalog(self):
+        response = self.client.get("/shop/", {"price": "not-a-range"})
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context["books_count"], 10)
+        self.assertEqual(response.context["selected_price"], "")
+
+
+class ShopSortingTests(TestCase):
+    def setUp(self):
+        self.first_book = Book.objects.create(
+            title="First Book",
+            author="Author",
+            price=30,
+        )
+        self.second_book = Book.objects.create(
+            title="Second Book",
+            author="Author",
+            price=10,
+        )
+        self.third_book = Book.objects.create(
+            title="Third Book",
+            author="Author",
+            price=20,
+        )
+
+    def test_shop_sorts_by_each_available_option(self):
+        expected_orders = {
+            "curated": [self.first_book, self.second_book, self.third_book],
+            "newest": [self.third_book, self.second_book, self.first_book],
+            "price_asc": [self.second_book, self.third_book, self.first_book],
+            "price_desc": [self.first_book, self.third_book, self.second_book],
+        }
+
+        for sort_option, expected_books in expected_orders.items():
+            with self.subTest(sort=sort_option):
+                response = self.client.get("/shop/", {"sort": sort_option})
+
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(list(response.context["books"]), expected_books)
+                self.assertEqual(response.context["selected_sort"], sort_option)
+
+    def test_shop_preserves_filters_when_sorting(self):
+        self.first_book.category = "philosophy"
+        self.first_book.save(update_fields=["category"])
+
+        response = self.client.get(
+            "/shop/",
+            {
+                "sort": "price_asc",
+                "price": "30_to_50",
+                "category": "philosophy",
+                "q": "First",
+            },
+        )
+
+        self.assertEqual(list(response.context["books"]), [self.first_book])
+        self.assertEqual(response.context["query"], "First")
+        self.assertEqual(response.context["selected_categories"], ["philosophy"])
+        self.assertEqual(response.context["selected_price"], "30_to_50")
+
+    def test_invalid_sort_falls_back_to_curated_order(self):
+        response = self.client.get("/shop/", {"sort": "unsupported"})
+
+        self.assertEqual(
+            list(response.context["books"]),
+            [self.first_book, self.second_book, self.third_book],
+        )
+        self.assertEqual(response.context["selected_sort"], "curated")
+
+
+class AuthorGalleryTests(TestCase):
+    def test_authors_page_renders_local_named_artwork(self):
+        Book.objects.create(
+            title="A Book by Jane Austen",
+            author="Jane Austen",
+            price=25,
+        )
+
+        response = self.client.get("/authors/")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.context["authors"],
+            [{
+                "name": "Jane Austen",
+                "image": "knowledgestore/images/authors/"
+                + hashlib.sha256(b"Jane Austen").hexdigest()[:16]
+                + ".svg",
+            }],
+        )
+        self.assertContains(response, "Jane Austen")
+        self.assertContains(response, "knowledgestore/images/authors/")
+        image_response = self.client.get(static(response.context["authors"][0]["image"]))
+        self.assertEqual(image_response.status_code, 200)
+        self.assertEqual(image_response["Content-Type"], "image/svg+xml")
+
+
+class HomeCarouselTests(TestCase):
+    def test_home_includes_latest_books_in_carousel(self):
+        books = [
+            Book.objects.create(
+                title=f"Carousel Book {index}",
+                author="Test Author",
+                price=index,
+            )
+            for index in range(10)
+        ]
+
+        response = self.client.get("/")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            list(response.context["carousel_books"]),
+            list(reversed(books[-8:])),
+        )
+        self.assertEqual(list(response.context["featured_books"]), books[:4])
+        self.assertContains(response, 'id="home-book-carousel"')
+        self.assertContains(response, 'aria-label="Next books"')
+        self.assertContains(response, "The Architect's Shadow")
+        self.assertContains(response, "lg:flex-[0_0_23%]")

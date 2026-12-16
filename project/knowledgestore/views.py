@@ -1,3 +1,4 @@
+import hashlib
 import time
 from builtins import TypeError
 
@@ -13,8 +14,10 @@ from .ratelimit import rate_limit
 # Create your views here.
 def home(request):
     featured_books = Book.objects.all()[:4]
+    carousel_books = Book.objects.order_by('-id')[:8]
     context = {
         'featured_books': featured_books,
+        'carousel_books': carousel_books,
         'books_count': Book.objects.count(),
     }
     return render(request, 'acceuil.html', context)
@@ -27,6 +30,8 @@ def shop(request):
         for category in request.GET.getlist('category')
         if category in dict(Book.CATEGORY_CHOICES)
     ]
+    selected_price = request.GET.get('price', '')
+    selected_sort = request.GET.get('sort', 'curated')
     if query:
         books = Book.objects.filter(
             models.Q(title__icontains=query) | models.Q(author__icontains=query)
@@ -35,6 +40,28 @@ def shop(request):
         books = Book.objects.all()
     if selected_categories:
         books = books.filter(category__in=selected_categories)
+    price_ranges = {
+        'under_10': {'price__lt': 10},
+        '10_to_30': {'price__gte': 10, 'price__lt': 30},
+        '30_to_50': {'price__gte': 30, 'price__lt': 50},
+        '50_to_80': {'price__gte': 50, 'price__lt': 80},
+        '80_to_100': {'price__gte': 80, 'price__lte': 100},
+        'over_100': {'price__gt': 100},
+    }
+    if selected_price in price_ranges:
+        books = books.filter(**price_ranges[selected_price])
+    else:
+        selected_price = ''
+
+    sort_options = {
+        'curated': ('id',),
+        'newest': ('-id',),
+        'price_asc': ('price', 'id'),
+        'price_desc': ('-price', 'id'),
+    }
+    if selected_sort not in sort_options:
+        selected_sort = 'curated'
+    books = books.order_by(*sort_options[selected_sort])
 
     context = {
         'books': books,
@@ -42,6 +69,8 @@ def shop(request):
         'query': query,
         'category_choices': Book.CATEGORY_CHOICES,
         'selected_categories': selected_categories,
+        'selected_price': selected_price,
+        'selected_sort': selected_sort,
     }
     return render(request, 'shopi/shop.html', context)
 
@@ -304,7 +333,16 @@ def order_history(request):
 
 
 def authors(request):
-    authors = Book.objects.values_list('author', flat=True).distinct()
+    author_names = Book.objects.values_list('author', flat=True).distinct().order_by('author')
+    authors = [
+        {
+            'name': author,
+            'image': 'knowledgestore/images/authors/{}.svg'.format(
+                hashlib.sha256(author.encode('utf-8')).hexdigest()[:16]
+            ),
+        }
+        for author in author_names
+    ]
     context = {
         'authors': authors,
     }

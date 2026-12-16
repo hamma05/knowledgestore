@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="320" viewBox="0 0 600 320" role="img" aria-label="Alexandre Dumas">
+<rect width="600" height="320" fill="#173c35"/>
+<rect x="14" y="14" width="572" height="292" rx="8" fill="none" stroke="#d2ad71" stroke-width="2"/>
+<rect x="22" y="22" width="556" height="276" rx="6" fill="none" stroke="#d2ad71" stroke-width="1"/>
+<path d="M55 150 Q140 60 225 150 T395 150 T565 150" fill="none" stroke="#d2ad71" stroke-width="3" opacity=".8"/><path d="M55 170 H545" stroke="#d2ad71" stroke-width="2" opacity=".7"/>
+<text x="300" y="57" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" letter-spacing="3" fill="#d2ad71">CLASSIC LITERATURE</text>
+<text x="300" y="92" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" letter-spacing="2" fill="#d2ad71">AUTHOR</text>
+<text x="300" y="198" text-anchor="middle" font-family="Georgia, 'Noto Naskh Arabic', serif" font-size="39" font-weight="bold" fill="#fff8e8" direction="auto" unicode-bidi="plaintext">Alexandre Dumas</text>
+<path d="M205 257 H395" stroke="#d2ad71" stroke-width="2"/>
+<text x="300" y="283" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" letter-spacing="2" fill="#d2ad71">KNOWLEDGE STORE</text>
+</svg>

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="320" viewBox="0 0 600 320" role="img" aria-label="Walt Whitman">
+<rect width="600" height="320" fill="#4f3d33"/>
+<rect x="14" y="14" width="572" height="292" rx="8" fill="none" stroke="#dfba78" stroke-width="2"/>
+<rect x="22" y="22" width="556" height="276" rx="6" fill="none" stroke="#dfba78" stroke-width="1"/>
+<path d="M70 130 Q100 55 130 130 T190 130 T250 130 T310 130 T370 130 T430 130 T490 130 T550 130" fill="none" stroke="#dfba78" stroke-width="3"/><circle cx="100" cy="130" r="5" fill="#dfba78"/><circle cx="250" cy="130" r="5" fill="#dfba78"/><circle cx="400" cy="130" r="5" fill="#dfba78"/><circle cx="550" cy="130" r="5" fill="#dfba78"/>
+<text x="300" y="57" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" letter-spacing="3" fill="#dfba78">POETRY</text>
+<text x="300" y="92" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" letter-spacing="2" fill="#dfba78">AUTHOR</text>
+<text x="300" y="198" text-anchor="middle" font-family="Georgia, 'Noto Naskh Arabic', serif" font-size="39" font-weight="bold" fill="#fff8e8" direction="auto" unicode-bidi="plaintext">Walt Whitman</text>
+<path d="M205 257 H395" stroke="#dfba78" stroke-width="2"/>
+<text x="300" y="283" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" letter-spacing="2" fill="#dfba78">KNOWLEDGE STORE</text>
+</svg>

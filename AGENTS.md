@@ -24,7 +24,7 @@ Django bookstore project ("Knowledge Store"). Small, single dev, SQLite-backed. 
 
 ## Architecture
 
-- `project/` = Django project package (settings module `project.settings`). Project-level templates live at `project\templates\` (TEMPLATES `DIRS`); project-level static at `project\static\` (`knowledgestore\images\` = book covers). SQLite DB at `project\db.sqlite3`.
+- `project/` = Django project package (settings module `project.settings`). Project-level templates live at `project\templates\` (TEMPLATES `DIRS`); project-level static at `project\static\` (`knowledgestore\images\` contains book covers and generated author artwork). SQLite DB at `project\db.sqlite3`.
 - `knowledgestore/` = main app. Custom `User` (`AUTH_USER_MODEL = 'knowledgestore.User'`, adds `phone`, `address`, `code_postal`), plus `Book`, `Panier`, `Commande`, `CommandeBooks`. All views are function-based with `@login_required(login_url='login')`. After any model change: `makemigrations` + `migrate`.
 - Tailwind source and theme config are in `project\assets\css\tailwind.css` and `tailwind.config.js`; the build outputs `project\project\static\tailwind.css`, loaded by `base.html`. Template and form classes are scanned from `project\project\templates\` and `project\knowledgestore\`.
 - The frontend uses the Knowledge Store design system (Playfair Display + Inter fonts, Material Symbols icons).
