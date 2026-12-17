@@ -212,5 +212,6 @@ class HomeCarouselTests(TestCase):
         self.assertEqual(list(response.context["featured_books"]), books[:4])
         self.assertContains(response, 'id="home-book-carousel"')
         self.assertContains(response, 'aria-label="Next books"')
-        self.assertContains(response, "The Architect's Shadow")
-        self.assertContains(response, "lg:flex-[0_0_23%]")
+        self.assertContains(response, "Carousel Book 9")
+        self.assertContains(response, "flex-[0_0_100%]")
+        self.assertEqual(len(response.context["carousel_books"]), 8)
