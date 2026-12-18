@@ -201,6 +201,81 @@ class SearchSuggestionsTests(TestCase):
         self.assertContains(response, 'aria-label="Search books"')
         self.assertContains(response, 'value="repub"')
 
+    def test_author_search_displays_all_matching_books_in_full_results(self):
+        author_books = [
+            Book.objects.create(
+                title=f"Jane Austen Book {index}",
+                author="Jane Austen",
+                price=index,
+            )
+            for index in range(3)
+        ]
+
+        suggestions = self.client.get(
+            "/search/suggestions/",
+            {"q": "jane austen"},
+        )
+        results = self.client.get(
+            "/search/",
+            {"q": "jane austen"},
+        )
+
+        self.assertEqual(
+            {book["title"] for book in suggestions.json()["results"]},
+            {book.title for book in author_books},
+        )
+        self.assertEqual(
+            set(results.context["books"]),
+            set(author_books),
+        )
+
+    def test_live_author_search_returns_filtered_book_grid(self):
+        books_by_author = {
+            "Aristotle": [
+                Book.objects.create(
+                    title="Politics",
+                    author="Aristotle",
+                    price=25,
+                ),
+                Book.objects.create(
+                    title="Metaphysics",
+                    author="Aristotle",
+                    price=30,
+                ),
+            ],
+            "Jane Austen": [
+                Book.objects.create(
+                    title="Pride and Prejudice",
+                    author="Jane Austen",
+                    price=20,
+                ),
+                Book.objects.create(
+                    title="Emma",
+                    author="Jane Austen",
+                    price=22,
+                ),
+            ],
+        }
+        unrelated_book = Book.objects.create(
+            title="The Republic",
+            author="Plato",
+            price=24,
+        )
+
+        for author, expected_books in books_by_author.items():
+            with self.subTest(author=author):
+                response = self.client.get(
+                    "/shop/",
+                    {"q": author},
+                    HTTP_X_REQUESTED_WITH="XMLHttpRequest",
+                )
+
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(response.json()["books_count"], len(expected_books))
+                for book in expected_books:
+                    self.assertContains(response, book.title)
+                self.assertNotContains(response, unrelated_book.title)
+
     def test_suggestions_are_empty_without_query_and_limited_to_five(self):
         for index in range(6):
             Book.objects.create(

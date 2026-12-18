@@ -7,41 +7,41 @@
 
 <section class="w-full max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop pb-12">
     <br>
-<div class="rounded-xl overflow-hidden shadow-sm bg-surface-container-low p-5 md:p-8 border border-outline-variant/30">
+<div class="rounded-xl overflow-hidden shadow-sm bg-primary-container p-5 md:p-8 border border-outline-variant/30">
 <div class="flex items-center justify-between gap-3 mb-6">
 <div>
     
-<h3 class="text-headline-sm font-headline-sm text-primary">Recently added to our collection</h3>
+<h3 class="text-headline-sm font-headline-sm text-on-primary">Recently added to our collection</h3>
 </div>
 <div class="flex gap-2 shrink-0">
-<button type="button" aria-label="Previous books" onclick="document.getElementById('home-book-carousel').scrollBy({left: -document.getElementById('home-book-carousel').clientWidth, behavior: 'smooth'})" class="w-9 h-9 rounded-full border border-outline-variant/40 bg-surface-container-lowest text-primary hover:bg-surface-container transition-colors">
+<button type="button" aria-label="Previous books" onclick="document.getElementById('home-book-carousel').scrollBy({left: -document.getElementById('home-book-carousel').clientWidth, behavior: 'smooth'})" class="w-9 h-9 rounded-full border border-white/30 bg-white/10 text-on-primary hover:bg-white/20 transition-colors">
 <span class="material-symbols-outlined">chevron_left</span>
 </button>
-<button type="button" aria-label="Next books" onclick="document.getElementById('home-book-carousel').scrollBy({left: document.getElementById('home-book-carousel').clientWidth, behavior: 'smooth'})" class="w-9 h-9 rounded-full border border-outline-variant/40 bg-surface-container-lowest text-primary hover:bg-surface-container transition-colors">
+<button type="button" aria-label="Next books" onclick="document.getElementById('home-book-carousel').scrollBy({left: document.getElementById('home-book-carousel').clientWidth, behavior: 'smooth'})" class="w-9 h-9 rounded-full border border-white/30 bg-white/10 text-on-primary hover:bg-white/20 transition-colors">
 <span class="material-symbols-outlined">chevron_right</span>
 </button>
 </div>
 </div>
 <div id="home-book-carousel" class="flex gap-0 overflow-x-auto snap-x snap-mandatory scroll-smooth hide-scroll" tabindex="0" aria-label="Recently added books">
 {% for book in carousel_books %}
-<article class="flex-[0_0_100%] snap-start grid grid-cols-1 md:grid-cols-[minmax(240px,0.8fr)_1.2fr] items-center gap-6 md:gap-12 p-5 md:p-10 min-h-[480px] md:min-h-[520px] rounded-lg bg-surface-container-lowest border border-outline-variant/20">
-<a href="{% url 'book_detail' book.id %}" class="h-[260px] md:h-[440px] w-full max-w-[300px] mx-auto rounded-lg overflow-hidden bg-surface-container flex items-center justify-center">
+<article class="flex-[0_0_100%] snap-start grid grid-cols-1 md:grid-cols-[minmax(240px,0.8fr)_1.2fr] items-center gap-6 md:gap-12 p-5 md:p-10 min-h-[480px] md:min-h-[520px] rounded-lg bg-primary-container border border-white/10">
+<a href="{% url 'book_detail' book.id %}" class="h-[360px] md:h-[500px] w-full max-w-[360px] mx-auto rounded-lg overflow-hidden bg-surface-container flex items-center justify-center">
 {% if book.image %}
-<img class="max-h-full max-w-full object-contain drop-shadow-lg" src="{{ book.image.url }}" alt="{{ book.title }} cover"/>
+<img class="w-full h-full object-contain drop-shadow-lg" src="{{ book.image.url }}" alt="{{ book.title }} cover"/>
 {% elif book.urlimg %}
-<img class="max-h-full max-w-full object-contain drop-shadow-lg" src="{{ book.urlimg }}" alt="{{ book.title }} cover"/>
+<img class="w-full h-full object-contain drop-shadow-lg" src="{{ book.urlimg }}" alt="{{ book.title }} cover"/>
 {% else %}
 <span class="material-symbols-outlined text-3xl text-on-surface-variant" aria-hidden="true">menu_book</span>
 {% endif %}
 </a>
 <div class="min-w-0 md:py-8">
 <p class="text-caption font-caption text-on-tertiary-container uppercase tracking-widest mb-3">{{ book.get_category_display }}</p>
-<h4 class="text-headline-md md:text-display-lg-mobile font-headline-md text-primary leading-tight">
+<h4 class="text-headline-md md:text-display-lg-mobile font-headline-md text-on-primary leading-tight">
 <a href="{% url 'book_detail' book.id %}" class="hover:underline">{{ book.title }}</a>
 </h4>
-<p class="text-body-md font-body-md text-on-surface-variant uppercase tracking-wider mt-4">{{ book.author }}</p>
-<p class="text-title-lg font-title-lg text-primary mt-6">{{ book.price }} TND</p>
-<a href="{% url 'book_detail' book.id %}" class="inline-flex mt-6 bg-primary-container text-on-primary-container px-6 py-3 rounded-DEFAULT text-label-md font-label-md hover:bg-surface-tint hover:text-on-primary transition-colors">
+<p class="text-body-md font-body-md text-primary-fixed-dim uppercase tracking-wider mt-4">{{ book.author }}</p>
+<p class="text-title-lg font-title-lg text-on-primary mt-6">{{ book.price }} TND</p>
+<a href="{% url 'book_detail' book.id %}" class="inline-flex mt-6 bg-tertiary-fixed text-on-tertiary-fixed px-6 py-3 rounded-DEFAULT text-label-md font-label-md hover:bg-tertiary-fixed-dim transition-colors">
 View Book
 </a>
 </div>

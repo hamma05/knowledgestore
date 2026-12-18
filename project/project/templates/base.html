@@ -109,6 +109,9 @@
 
     const form = searchBox.querySelector("form");
     const input = form.querySelector('input[name="q"]');
+    const shopResults = document.querySelector("#shop-results");
+    const resultsTitle = document.querySelector("[data-results-title]");
+    const resultsCount = document.querySelector("[data-results-count]");
     const suggestions = document.createElement("div");
     suggestions.id = "search-suggestions";
     suggestions.className = "absolute left-0 right-0 top-full z-[60] mt-1 hidden max-h-96 overflow-y-auto rounded-lg border border-outline-variant/30 bg-surface-container-lowest shadow-sm";
@@ -118,6 +121,8 @@
 
     let timer;
     let activeRequest;
+    let resultsTimer;
+    let resultsRequest;
 
     const closeSuggestions = () => {
         suggestions.replaceChildren();
@@ -137,13 +142,43 @@
 
     input.addEventListener("input", () => {
         window.clearTimeout(timer);
+        window.clearTimeout(resultsTimer);
         if (activeRequest) activeRequest.abort();
+        if (resultsRequest) resultsRequest.abort();
 
         const query = input.value.trim();
         if (!query) {
             closeSuggestions();
-            return;
         }
+
+        if (shopResults && resultsTitle && resultsCount) {
+            resultsTimer = window.setTimeout(async () => {
+                resultsRequest = new AbortController();
+                const url = new URL(window.location.href);
+                if (query) url.searchParams.set("q", query);
+                else url.searchParams.delete("q");
+                try {
+                    const response = await fetch(url, {
+                        headers: { "X-Requested-With": "XMLHttpRequest" },
+                        signal: resultsRequest.signal,
+                    });
+                    if (!response.ok) throw new Error(`Search failed (${response.status})`);
+                    const data = await response.json();
+                    if (input.value.trim() !== query) return;
+                    shopResults.innerHTML = data.html;
+                    resultsTitle.textContent = query ? `Search results for "${query}"` : "Curated Collection";
+                    resultsCount.textContent = data.books_count;
+                    window.history.replaceState({}, "", url);
+                } catch (error) {
+                    if (error.name !== "AbortError") {
+                        console.error(error);
+                        showMessage("Search is temporarily unavailable.");
+                    }
+                }
+            }, 200);
+        }
+
+        if (!query) return;
 
         timer = window.setTimeout(async () => {
             activeRequest = new AbortController();

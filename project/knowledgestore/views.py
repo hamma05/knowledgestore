@@ -5,6 +5,7 @@ from builtins import TypeError
 from django.db import models
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.template.loader import render_to_string
 from django.urls import reverse
 from django.views.decorators.http import require_GET
 from django.contrib import auth
@@ -26,6 +27,12 @@ def home(request):
     return render(request, 'acceuil.html', context)
 
 
+def books_matching_query(query):
+    return Book.objects.filter(
+        models.Q(title__icontains=query) | models.Q(author__icontains=query)
+    )
+
+
 def shop(request):
     query = request.GET.get('q', '')
     selected_categories = [
@@ -35,12 +42,7 @@ def shop(request):
     ]
     selected_price = request.GET.get('price', '')
     selected_sort = request.GET.get('sort', 'curated')
-    if query:
-        books = Book.objects.filter(
-            models.Q(title__icontains=query) | models.Q(author__icontains=query)
-        )
-    else:
-        books = Book.objects.all()
+    books = books_matching_query(query) if query else Book.objects.all()
     if selected_categories:
         books = books.filter(category__in=selected_categories)
     price_ranges = {
@@ -75,6 +77,12 @@ def shop(request):
         'selected_price': selected_price,
         'selected_sort': selected_sort,
     }
+    if request.headers.get('x-requested-with') == 'XMLHttpRequest':
+        return JsonResponse({
+            'html': render_to_string('shopi/_book_grid.html', context, request),
+            'books_count': context['books_count'],
+            'query': query,
+        })
     return render(request, 'shopi/shop.html', context)
 
 
@@ -83,9 +91,7 @@ def search_suggestions(request):
     query = request.GET.get('q', '').strip()
     results = []
     if query:
-        books = Book.objects.filter(
-            models.Q(title__icontains=query) | models.Q(author__icontains=query)
-        ).order_by('title')[:5]
+        books = books_matching_query(query).order_by('title')[:5]
         results = [
             {
                 'title': book.title,
