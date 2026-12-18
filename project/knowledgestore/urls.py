@@ -12,6 +12,7 @@ urlpatterns = [
     path('panier/<int:id>/', views.panier, name='panier'),
     path('shop/', views.shop, name='shop'),
     path('book/<int:book_id>/', views.book_detail, name='book_detail'),
+    path('search/suggestions/', views.search_suggestions, name='search_suggestions'),
     path('search/', views.shop, name='search'),
     path('ajouter_au_panier/<int:item_id>/', views.ajouter_au_panier, name='ajouter_au_panier'),
     path('supprimer_du_panier/<int:item_id>/', views.supprimer_du_panier, name='supprimer_du_panier'),

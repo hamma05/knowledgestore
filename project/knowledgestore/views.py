@@ -3,7 +3,10 @@ import time
 from builtins import TypeError
 
 from django.db import models
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
+from django.views.decorators.http import require_GET
 from django.contrib import auth
 from django.contrib.auth.decorators import login_required
 from .models import Book, Commande, CommandeBooks, Panier, User
@@ -73,6 +76,27 @@ def shop(request):
         'selected_sort': selected_sort,
     }
     return render(request, 'shopi/shop.html', context)
+
+
+@require_GET
+def search_suggestions(request):
+    query = request.GET.get('q', '').strip()
+    results = []
+    if query:
+        books = Book.objects.filter(
+            models.Q(title__icontains=query) | models.Q(author__icontains=query)
+        ).order_by('title')[:5]
+        results = [
+            {
+                'title': book.title,
+                'author': book.author,
+                'price': str(book.price),
+                'image': book.image.url if book.image else book.urlimg,
+                'url': reverse('book_detail', args=[book.id]),
+            }
+            for book in books
+        ]
+    return JsonResponse({'results': results})
 
 
 def book_detail(request, book_id):

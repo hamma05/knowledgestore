@@ -21,14 +21,12 @@
 <a class="text-title-lg md:text-headline-md font-title-lg md:font-headline-md text-primary dark:text-on-surface tracking-tight whitespace-nowrap" href="{% url 'home' %}">Knowledge Store</a>
 </div>
 
-{% if request.path == '/shop/' or request.path == '/authors/' %}
-<div class="relative min-w-0 flex-1">
-<form action="{% url 'search' %}" method="get" class="flex items-center">
-<input name="q" class="bg-surface-container-lowest border-0 border-b border-outline-variant text-body-md font-body-md focus:ring-0 focus:border-primary pl-0 pr-8 py-1.5 md:py-2 w-full transition-all hover:border-outline bg-transparent placeholder-on-surface-variant/50" placeholder="Search..." type="text" value="{{ query|default:'' }}"/>
-<button type="submit" class="material-symbols-outlined absolute right-2 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none cursor-pointer">search</button>
+<div class="relative min-w-0 flex-1" data-search-box>
+<form action="{% url 'search' %}" method="get" class="flex items-center" role="search">
+<input name="q" aria-label="Search books" aria-autocomplete="list" aria-controls="search-suggestions" aria-expanded="false" autocomplete="off" class="bg-surface-container-lowest border-0 border-b border-outline-variant text-body-md font-body-md focus:ring-0 focus:border-primary pl-0 pr-8 py-1.5 md:py-2 w-full transition-all hover:border-outline bg-transparent placeholder-on-surface-variant/50" placeholder="Search books..." type="search" value="{{ request.GET.q|default:'' }}"/>
+<button type="submit" aria-label="Submit search" class="material-symbols-outlined absolute right-2 top-1/2 -translate-y-1/2 text-on-surface-variant">search</button>
 </form>
 </div>
-{% endif %}
 
 <nav class="hidden md:flex items-center gap-8 shrink-0">
 <a class="{% if request.path == '/shop/' %}text-primary dark:text-on-surface border-b-2 border-primary pb-1{% else %}text-on-surface-variant dark:text-outline hover:text-primary transition-colors{% endif %} text-label-md font-label-md transition-all duration-300 ease-in-out" href="{% url 'shop' %}">Shop</a>
@@ -104,5 +102,127 @@
 </footer>
 
 {% block extra_scripts %}{% endblock %}
+<script>
+(() => {
+    const searchBox = document.querySelector("[data-search-box]");
+    if (!searchBox) return;
+
+    const form = searchBox.querySelector("form");
+    const input = form.querySelector('input[name="q"]');
+    const suggestions = document.createElement("div");
+    suggestions.id = "search-suggestions";
+    suggestions.className = "absolute left-0 right-0 top-full z-[60] mt-1 hidden max-h-96 overflow-y-auto rounded-lg border border-outline-variant/30 bg-surface-container-lowest shadow-sm";
+    suggestions.setAttribute("role", "listbox");
+    suggestions.setAttribute("aria-label", "Book search suggestions");
+    searchBox.appendChild(suggestions);
+
+    let timer;
+    let activeRequest;
+
+    const closeSuggestions = () => {
+        suggestions.replaceChildren();
+        suggestions.classList.add("hidden");
+        input.setAttribute("aria-expanded", "false");
+    };
+
+    const showMessage = (message) => {
+        const item = document.createElement("p");
+        item.className = "px-4 py-3 text-caption font-caption text-on-surface-variant";
+        item.setAttribute("role", "status");
+        item.textContent = message;
+        suggestions.replaceChildren(item);
+        suggestions.classList.remove("hidden");
+        input.setAttribute("aria-expanded", "true");
+    };
+
+    input.addEventListener("input", () => {
+        window.clearTimeout(timer);
+        if (activeRequest) activeRequest.abort();
+
+        const query = input.value.trim();
+        if (!query) {
+            closeSuggestions();
+            return;
+        }
+
+        timer = window.setTimeout(async () => {
+            activeRequest = new AbortController();
+            showMessage("Searching...");
+            try {
+                const url = new URL("{% url 'search_suggestions' %}", window.location.origin);
+                url.searchParams.set("q", query);
+                const response = await fetch(url, {
+                    headers: { "Accept": "application/json" },
+                    signal: activeRequest.signal,
+                });
+                if (!response.ok) throw new Error(`Search failed (${response.status})`);
+                const data = await response.json();
+
+                const list = document.createElement("ul");
+                list.className = "divide-y divide-outline-variant/20";
+                list.setAttribute("role", "presentation");
+                for (const book of data.results) {
+                    const row = document.createElement("li");
+                    const link = document.createElement("a");
+                    link.href = book.url;
+                    link.className = "flex items-center gap-3 px-4 py-3 hover:bg-surface-container-low";
+                    link.setAttribute("role", "option");
+
+                    if (book.image) {
+                        const image = document.createElement("img");
+                        image.src = book.image;
+                        image.alt = "";
+                        image.className = "h-12 w-9 shrink-0 rounded object-cover";
+                        link.appendChild(image);
+                    }
+
+                    const details = document.createElement("span");
+                    details.className = "min-w-0 flex-1";
+                    const title = document.createElement("span");
+                    title.className = "block truncate text-label-md font-label-md text-primary";
+                    title.textContent = book.title;
+                    const author = document.createElement("span");
+                    author.className = "block truncate text-caption font-caption text-on-surface-variant";
+                    author.textContent = book.author;
+                    details.append(title, author);
+                    link.appendChild(details);
+
+                    const price = document.createElement("span");
+                    price.className = "shrink-0 text-caption font-caption text-on-surface-variant";
+                    price.textContent = `${book.price} TND`;
+                    link.appendChild(price);
+                    row.appendChild(link);
+                    list.appendChild(row);
+                }
+
+                if (!data.results.length) {
+                    showMessage("No matching books found.");
+                    return;
+                }
+
+                const allResults = document.createElement("a");
+                allResults.href = `${form.action}?${new URLSearchParams({ q: query })}`;
+                allResults.className = "block border-t border-outline-variant/20 px-4 py-3 text-label-md font-label-md text-primary hover:bg-surface-container-low";
+                allResults.textContent = `See all results for "${query}"`;
+                suggestions.replaceChildren(list, allResults);
+                suggestions.classList.remove("hidden");
+                input.setAttribute("aria-expanded", "true");
+            } catch (error) {
+                if (error.name === "AbortError") return;
+                showMessage("Search is temporarily unavailable.");
+                console.error(error);
+            }
+        }, 150);
+    });
+
+    input.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") closeSuggestions();
+    });
+
+    document.addEventListener("click", (event) => {
+        if (!searchBox.contains(event.target)) closeSuggestions();
+    });
+})();
+</script>
 </body>
 </html>

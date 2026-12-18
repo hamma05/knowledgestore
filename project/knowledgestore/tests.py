@@ -164,6 +164,61 @@ class ShopSortingTests(TestCase):
         self.assertEqual(response.context["selected_sort"], "curated")
 
 
+class SearchSuggestionsTests(TestCase):
+    def setUp(self):
+        self.book = Book.objects.create(
+            title="The Republic",
+            author="Plato",
+            price=24,
+            urlimg="/static/republic.png",
+        )
+
+    def test_suggestions_search_book_titles_and_authors(self):
+        title_response = self.client.get(
+            "/search/suggestions/",
+            {"q": "repub"},
+        )
+        author_response = self.client.get(
+            "/search/suggestions/",
+            {"q": "plato"},
+        )
+
+        self.assertEqual(title_response.status_code, 200)
+        self.assertEqual(author_response.status_code, 200)
+        self.assertEqual(
+            title_response.json()["results"][0]["url"],
+            f"/book/{self.book.id}/",
+        )
+        self.assertEqual(
+            author_response.json()["results"][0]["title"],
+            self.book.title,
+        )
+
+    def test_search_page_keeps_the_query_in_the_always_visible_header(self):
+        response = self.client.get("/search/", {"q": "repub"})
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'aria-label="Search books"')
+        self.assertContains(response, 'value="repub"')
+
+    def test_suggestions_are_empty_without_query_and_limited_to_five(self):
+        for index in range(6):
+            Book.objects.create(
+                title=f"Search Result {index}",
+                author="Test Author",
+                price=index,
+            )
+
+        empty_response = self.client.get("/search/suggestions/")
+        results_response = self.client.get(
+            "/search/suggestions/",
+            {"q": "search result"},
+        )
+
+        self.assertEqual(empty_response.json(), {"results": []})
+        self.assertEqual(len(results_response.json()["results"]), 5)
+
+
 class AuthorGalleryTests(TestCase):
     def test_authors_page_renders_local_named_artwork(self):
         Book.objects.create(
@@ -212,6 +267,7 @@ class HomeCarouselTests(TestCase):
         self.assertEqual(list(response.context["featured_books"]), books[:4])
         self.assertContains(response, 'id="home-book-carousel"')
         self.assertContains(response, 'aria-label="Next books"')
+        self.assertContains(response, 'aria-label="Search books"')
         self.assertContains(response, "Carousel Book 9")
         self.assertContains(response, "flex-[0_0_100%]")
         self.assertEqual(len(response.context["carousel_books"]), 8)
