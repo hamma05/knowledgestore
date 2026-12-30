@@ -9,6 +9,21 @@ class UserAdmin(admin.ModelAdmin):
     list_display = ('username', 'email', 'phone', 'is_staff', 'is_active')
     search_fields = ('username', 'email', 'phone')
     list_filter = ('is_staff', 'is_active')
+
+    def get_fields(self, request, obj=None):
+        fields = super().get_fields(request, obj)
+        if not request.user.is_superuser:
+            protected_fields = {
+                'groups',
+                'is_active',
+                'is_staff',
+                'is_superuser',
+                'user_permissions',
+            }
+            fields = [field for field in fields if field not in protected_fields]
+        return fields
+
+
 class BookAdmin(admin.ModelAdmin): 
     list_display = ('title', 'author', 'price', 'cover_preview')
     search_fields = ('title', 'author')

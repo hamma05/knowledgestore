@@ -38,7 +38,10 @@
 <td class="py-3 px-4">
 <div class="flex gap-2">
 <a href="{% url 'pass_commande' item.id %}" class="bg-primary-container text-on-primary-container px-4 py-2 rounded text-label-md font-label-md hover:bg-surface-tint hover:text-on-primary transition-colors">Buy</a>
-<a href="{% url 'supprimer_du_panier' item.id %}" class="bg-error-container text-error px-4 py-2 rounded text-label-md font-label-md hover:bg-error/80 transition-colors">Remove</a>
+<form action="{% url 'supprimer_du_panier' item.id %}" method="post">
+{% csrf_token %}
+<button type="submit" class="bg-error-container text-error px-4 py-2 rounded text-label-md font-label-md hover:bg-error/80 transition-colors">Remove</button>
+</form>
 </div>
 </td>
 </tr>
@@ -70,7 +73,10 @@
 </div>
 <div class="flex gap-2 mt-3">
 <a href="{% url 'pass_commande' item.id %}" class="bg-primary-container text-on-primary-container px-4 py-2 rounded text-label-md font-label-md hover:bg-surface-tint hover:text-on-primary transition-colors flex-1 text-center">Buy</a>
-<a href="{% url 'supprimer_du_panier' item.id %}" class="bg-error-container text-error px-4 py-2 rounded text-label-md font-label-md hover:bg-error/80 transition-colors flex-1 text-center">Remove</a>
+<form action="{% url 'supprimer_du_panier' item.id %}" method="post" class="flex-1">
+{% csrf_token %}
+<button type="submit" class="w-full bg-error-container text-error px-4 py-2 rounded text-label-md font-label-md hover:bg-error/80 transition-colors">Remove</button>
+</form>
 </div>
 </div>
 {% endfor %}

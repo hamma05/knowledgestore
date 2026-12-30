@@ -16,13 +16,17 @@
 
 Run these from `project/`:
 
-- Start the development server: `python manage.py runserver`
-- Run Django system checks: `python manage.py check`
+- For local development, set `$env:DEBUG = "True"` in PowerShell before Django
+  commands. Debug mode generates a temporary secret key if none is set.
+- Production must provide a stable `SECRET_KEY` and set `DEBUG=False`; startup
+  fails if the key is missing, and HTTP is redirected to HTTPS.
+- Start the development server: `$env:DEBUG = "True"; python manage.py runserver`
+- Run Django system checks: `$env:DEBUG = "True"; python manage.py check`
 - Apply database migrations: `python manage.py migrate`
 - Create migrations after model changes: `python manage.py makemigrations`
-- Run the full Django test suite: `python manage.py test`
-- Run one app test module: `python manage.py test knowledgestore.tests`
-- Run one specific test: `python manage.py test knowledgestore.tests.TestClass.test_method`
+- Run the full Django test suite: `$env:DEBUG = "True"; python manage.py test`
+- Run one app test module: `$env:DEBUG = "True"; python manage.py test knowledgestore.tests`
+- Run one specific test: `$env:DEBUG = "True"; python manage.py test knowledgestore.tests.TestClass.test_method`
 - Collect static assets: `python manage.py collectstatic --noinput`
 - Seed the local catalog: `python knowledgestore/popultatebd.py`
 

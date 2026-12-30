@@ -7,7 +7,7 @@ from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.template.loader import render_to_string
 from django.urls import reverse
-from django.views.decorators.http import require_GET
+from django.views.decorators.http import require_GET, require_POST
 from django.contrib import auth
 from django.contrib.auth.decorators import login_required
 from .models import Book, Commande, CommandeBooks, Panier, User
@@ -195,8 +195,8 @@ def login(request):
 
     return render(request, 'login.html', context)
 
+@require_POST
 def logout(request):
-    # Logic for handling logout
     auth.logout(request)
     return redirect('login')
 
@@ -253,6 +253,7 @@ def register(request):
     return render(request, 'register.html', context)
 
 @login_required(login_url='login')
+@require_POST
 def ajouter_au_panier(request, item_id):
     book = get_object_or_404(Book, id=item_id)
     panier_item, created = Panier.objects.get_or_create(user=request.user, book=book)
@@ -290,6 +291,7 @@ def adresse(request, item_id):
     return render(request, 'shopi/adresse.html', context)
 
 @login_required(login_url='login')
+@require_POST
 def supprimer_du_panier(request, item_id):
     panier_item = get_object_or_404(
         Panier,
@@ -342,6 +344,7 @@ def edit_address(request):
 
 
 @login_required(login_url='login')
+@require_POST
 def delete_address(request):
     user = request.user
     user.address = ''
@@ -389,6 +392,7 @@ def author_books(request, author_name):
 
 
 @login_required(login_url='login')
+@require_POST
 def supprimer_du_commande(request, item_id):
     commande_item = get_object_or_404(
         CommandeBooks.objects.select_related('commande'),

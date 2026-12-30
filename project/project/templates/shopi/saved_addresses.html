@@ -87,7 +87,10 @@ Add New Address
 </div>
 <div class="pl-16 flex gap-4 pt-4 border-t border-outline-variant/20">
 <a href="{% url 'edit_address' %}" class="text-label-md font-label-md text-on-surface-variant underline hover:text-primary transition-colors">Edit</a>
-<a href="{% url 'delete_address' %}" class="text-label-md font-label-md text-on-surface-variant underline hover:text-error transition-colors">Remove</a>
+<form action="{% url 'delete_address' %}" method="post">
+{% csrf_token %}
+<button type="submit" class="text-label-md font-label-md text-on-surface-variant underline hover:text-error transition-colors">Remove</button>
+</form>
 </div>
 </div>
 </div>

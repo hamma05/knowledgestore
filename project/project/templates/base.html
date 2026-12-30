@@ -47,9 +47,12 @@
 <a href="{% url 'saved_addresses' %}" class="p-2 text-on-surface-variant hover:text-primary dark:hover:text-on-surface-variant transition-all rounded-full flex items-center justify-center">
 <span class="material-symbols-outlined">home</span>
 </a>
-<a href="{% url 'logout' %}" class="p-2 text-on-surface-variant hover:text-primary dark:hover:text-on-surface-variant transition-all rounded-full flex items-center justify-center">
+<form action="{% url 'logout' %}" method="post">
+{% csrf_token %}
+<button type="submit" class="p-2 text-on-surface-variant hover:text-primary dark:hover:text-on-surface-variant transition-all rounded-full flex items-center justify-center" aria-label="Logout">
 <span class="material-symbols-outlined">logout</span>
-</a>
+</button>
+</form>
 {% else %}
 <a href="{% url 'login' %}" class="bg-primary-container text-on-primary-container px-5 py-2 rounded-full text-label-md font-label-md hover:bg-surface-tint hover:text-on-primary transition-colors flex items-center gap-2">
 <span class="material-symbols-outlined text-lg">login</span>Login
@@ -68,7 +71,10 @@
 <a class="text-label-md font-label-md py-2 transition-colors flex items-center gap-2 text-on-surface-variant hover:text-primary" href="{% url 'panier' request.user.id %}"><span class="material-symbols-outlined text-lg">shopping_cart</span>Cart{% if request.user.panier_set.count %}<span class="bg-tertiary-fixed-dim text-on-tertiary-fixed text-[10px] w-4 h-4 rounded-full flex items-center justify-center font-bold">{{ request.user.panier_set.count }}</span>{% endif %}</a>
 <a class="text-label-md font-label-md py-2 transition-colors flex items-center gap-2 text-on-surface-variant hover:text-primary" href="{% url 'commande' request.user.id %}"><span class="material-symbols-outlined text-lg">receipt_long</span>Orders</a>
 <a class="text-label-md font-label-md py-2 transition-colors flex items-center gap-2 text-on-surface-variant hover:text-primary" href="{% url 'saved_addresses' %}"><span class="material-symbols-outlined text-lg">home</span>Addresses</a>
-<a class="text-label-md font-label-md py-2 transition-colors flex items-center gap-2 text-on-surface-variant hover:text-primary" href="{% url 'logout' %}"><span class="material-symbols-outlined text-lg">logout</span>Logout</a>
+<form action="{% url 'logout' %}" method="post">
+{% csrf_token %}
+<button type="submit" class="text-label-md font-label-md py-2 transition-colors flex items-center gap-2 text-on-surface-variant hover:text-primary"><span class="material-symbols-outlined text-lg">logout</span>Logout</button>
+</form>
 {% else %}
 <a class="{% if request.path == '/shop/' %}text-primary font-bold{% else %}text-on-surface-variant hover:text-primary{% endif %} text-label-md font-label-md py-2 transition-colors flex items-center gap-2" href="{% url 'shop' %}"><span class="material-symbols-outlined text-lg">store</span>Shop</a>
 <a class="{% if request.path == '/' %}text-primary font-bold{% else %}text-on-surface-variant hover:text-primary{% endif %} text-label-md font-label-md py-2 transition-colors flex items-center gap-2" href="{% url 'home' %}"><span class="material-symbols-outlined text-lg">explore</span>Discovery</a>

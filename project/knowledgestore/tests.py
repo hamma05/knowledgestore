@@ -1,8 +1,13 @@
 import hashlib
 
+from django.contrib.admin.sites import AdminSite
+from django.contrib.auth import get_user_model
 from django.test import TestCase
+from django.test import Client, RequestFactory
 from django.templatetags.static import static
-from .models import Book
+
+from .admin import UserAdmin
+from .models import Book, Commande, CommandeBooks, Panier
 
 
 class ShopCategoryFilterTests(TestCase):
@@ -292,6 +297,121 @@ class SearchSuggestionsTests(TestCase):
 
         self.assertEqual(empty_response.json(), {"results": []})
         self.assertEqual(len(results_response.json()["results"]), 5)
+
+
+class SensitiveActionMethodTests(TestCase):
+    def setUp(self):
+        self.user = get_user_model().objects.create_user(
+            username="security-test",
+            password="test-password",
+            address="123 Test Street",
+            code_postal="1000",
+            phone_number="12345678",
+        )
+        self.client.force_login(self.user)
+        self.book = Book.objects.create(
+            title="Security Test Book",
+            author="Test Author",
+            price=25,
+        )
+
+    def test_cart_mutations_require_post(self):
+        add_url = f"/ajouter_au_panier/{self.book.id}/"
+
+        get_response = self.client.get(add_url)
+        self.assertEqual(get_response.status_code, 405)
+        self.assertFalse(Panier.objects.filter(user=self.user).exists())
+
+        post_response = self.client.post(add_url)
+        self.assertEqual(post_response.status_code, 302)
+        panier_item = Panier.objects.get(user=self.user, book=self.book)
+
+        remove_url = f"/supprimer_du_panier/{panier_item.id}/"
+        self.assertEqual(self.client.get(remove_url).status_code, 405)
+        self.assertTrue(Panier.objects.filter(id=panier_item.id).exists())
+        self.assertEqual(self.client.post(remove_url).status_code, 302)
+        self.assertFalse(Panier.objects.filter(id=panier_item.id).exists())
+
+    def test_address_removal_requires_post(self):
+        url = "/delete-address/"
+
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 405)
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.address, "123 Test Street")
+
+        self.assertEqual(self.client.post(url).status_code, 302)
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.address, "")
+
+    def test_order_cancellation_requires_post(self):
+        order = Commande.objects.create(user=self.user, adresse="123 Test Street")
+        order_item = CommandeBooks.objects.create(
+            commande=order,
+            book=self.book,
+            quantity=1,
+        )
+        url = f"/supprimer_du_commande/{order_item.id}/"
+
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 405)
+        self.assertTrue(CommandeBooks.objects.filter(id=order_item.id).exists())
+
+        self.assertEqual(self.client.post(url).status_code, 302)
+        self.assertFalse(Commande.objects.filter(id=order.id).exists())
+
+    def test_logout_requires_post(self):
+        self.assertEqual(self.client.get("/logout/").status_code, 405)
+        self.assertTrue("_auth_user_id" in self.client.session)
+
+        self.assertEqual(self.client.post("/logout/").status_code, 302)
+        self.assertNotIn("_auth_user_id", self.client.session)
+
+    def test_state_changes_are_rejected_without_csrf_token(self):
+        csrf_client = Client(enforce_csrf_checks=True)
+        csrf_client.force_login(self.user)
+
+        response = csrf_client.post("/delete-address/")
+
+        self.assertEqual(response.status_code, 403)
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.address, "123 Test Street")
+
+
+class UserAdminPrivilegeTests(TestCase):
+    def test_non_superusers_cannot_edit_privileged_user_fields(self):
+        user_model = get_user_model()
+        request = RequestFactory().get("/admin/knowledgestore/user/")
+        request.user = user_model.objects.create_user(
+            username="limited-admin",
+            password="test-password",
+            is_staff=True,
+        )
+        model_admin = UserAdmin(user_model, AdminSite())
+
+        fields = model_admin.get_fields(request)
+
+        self.assertNotIn("is_superuser", fields)
+        self.assertNotIn("is_staff", fields)
+        self.assertNotIn("groups", fields)
+        self.assertNotIn("user_permissions", fields)
+
+    def test_superusers_keep_access_to_privileged_user_fields(self):
+        user_model = get_user_model()
+        request = RequestFactory().get("/admin/knowledgestore/user/")
+        request.user = user_model.objects.create_superuser(
+            username="root-admin",
+            password="test-password",
+            email="root@example.com",
+        )
+        model_admin = UserAdmin(user_model, AdminSite())
+
+        fields = model_admin.get_fields(request)
+
+        self.assertIn("is_superuser", fields)
+        self.assertIn("is_staff", fields)
+        self.assertIn("groups", fields)
+        self.assertIn("user_permissions", fields)
 
 
 class AuthorGalleryTests(TestCase):

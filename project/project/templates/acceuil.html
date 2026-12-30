@@ -113,9 +113,12 @@ View Book
 <div class="mt-auto flex justify-between items-center">
 <span class="text-body-lg font-body-lg text-on-surface">{{ book.price }} TND</span>
 {% if request.user.is_authenticated %}
-<a href="{% url 'ajouter_au_panier' book.id %}" class="p-2 text-on-surface-variant hover:text-primary transition-colors">
+<form action="{% url 'ajouter_au_panier' book.id %}" method="post">
+{% csrf_token %}
+<button type="submit" class="p-2 text-on-surface-variant hover:text-primary transition-colors" aria-label="Add {{ book.title }} to cart">
 <span class="material-symbols-outlined">add_shopping_cart</span>
-</a>
+</button>
+</form>
 {% else %}
 <a href="{% url 'login' %}" class="p-2 text-on-surface-variant hover:text-primary transition-colors">
 <span class="material-symbols-outlined">login</span>
