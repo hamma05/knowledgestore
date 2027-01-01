@@ -3,12 +3,57 @@
 
 {% block title %}Knowledge Store - Home{% endblock %}
 
+{% block extra_head %}
+<style>
+#home-book-carousel,
+#home-book-carousel * {
+    box-sizing: border-box;
+}
+#home-book-carousel > article {
+    flex: 0 0 100%;
+    width: 100%;
+}
+#home-book-carousel > article > a,
+#home-book-carousel > article > a img {
+    display: block;
+}
+#home-book-carousel > article > a img {
+    object-fit: contain;
+    object-position: center;
+}
+@media (min-width: 768px) {
+    #home-book-carousel > article {
+        grid-template-columns: 420px minmax(0, 1fr);
+        height: 640px;
+        min-height: 640px;
+        max-height: 640px;
+    }
+    #home-book-carousel > article > a {
+        width: 420px;
+        height: 560px;
+    }
+}
+@media (max-width: 767px) {
+    #home-book-carousel > article {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: 360px minmax(304px, 1fr);
+        height: 664px;
+        min-height: 664px;
+        max-height: 664px;
+    }
+    #home-book-carousel > article > a {
+        width: 100%;
+        height: 360px;
+    }
+}
+</style>
+{% endblock %}
+
 {% block content %}
 
 <section class="w-full max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop pb-12">
-    <br>
-<div class="rounded-xl overflow-hidden shadow-sm bg-primary-container p-5 md:p-8 border border-outline-variant/30">
-<div class="flex items-center justify-between gap-3 mb-6">
+<div class="rounded-xl overflow-hidden shadow-sm bg-primary-container border border-outline-variant/30">
+<div class="flex items-center justify-between gap-3 px-5 md:px-8 py-5 md:py-6">
 <div>
     
 <h3 class="text-headline-sm font-headline-sm text-on-primary">Recently added to our collection</h3>
@@ -24,8 +69,8 @@
 </div>
 <div id="home-book-carousel" class="flex gap-0 overflow-x-auto snap-x snap-mandatory scroll-smooth hide-scroll" tabindex="0" aria-label="Recently added books">
 {% for book in carousel_books %}
-<article class="flex-[0_0_100%] snap-start grid grid-cols-1 md:grid-cols-[minmax(240px,0.8fr)_1.2fr] items-center gap-6 md:gap-12 p-5 md:p-10 min-h-[480px] md:min-h-[520px] rounded-lg bg-primary-container border border-white/10">
-<a href="{% url 'book_detail' book.id %}" class="h-[360px] md:h-[500px] w-full max-w-[360px] mx-auto rounded-lg overflow-hidden bg-surface-container flex items-center justify-center">
+<article class="flex-[0_0_100%] snap-start grid grid-cols-1 md:grid-cols-[420px_minmax(0,1fr)] items-center gap-0 h-[calc(100vh-180px)] min-h-[560px] max-h-[760px] md:h-[640px] md:min-h-0 md:max-h-none rounded-none bg-primary-container border-0">
+<a href="{% url 'book_detail' book.id %}" class="h-[360px] md:h-[560px] w-full md:max-w-[420px] overflow-hidden bg-primary-container flex items-center justify-center">
 {% if book.image %}
 <img class="w-full h-full object-contain drop-shadow-lg" src="{{ book.image.url }}" alt="{{ book.title }} cover"/>
 {% elif book.urlimg %}
@@ -34,14 +79,14 @@
 <span class="material-symbols-outlined text-3xl text-on-surface-variant" aria-hidden="true">menu_book</span>
 {% endif %}
 </a>
-<div class="min-w-0 md:py-8">
+<div class="min-w-0 h-full flex flex-col justify-center px-5 md:px-12 py-8 md:py-12">
 <p class="text-caption font-caption text-on-tertiary-container uppercase tracking-widest mb-3">{{ book.get_category_display }}</p>
 <h4 class="text-headline-md md:text-display-lg-mobile font-headline-md text-on-primary leading-tight">
 <a href="{% url 'book_detail' book.id %}" class="hover:underline">{{ book.title }}</a>
 </h4>
 <p class="text-body-md font-body-md text-primary-fixed-dim uppercase tracking-wider mt-4">{{ book.author }}</p>
 <p class="text-title-lg font-title-lg text-on-primary mt-6">{{ book.price }} TND</p>
-<a href="{% url 'book_detail' book.id %}" class="inline-flex mt-6 bg-tertiary-fixed text-on-tertiary-fixed px-6 py-3 rounded-DEFAULT text-label-md font-label-md hover:bg-tertiary-fixed-dim transition-colors">
+<a href="{% url 'book_detail' book.id %}" class="inline-flex w-fit mt-6 bg-tertiary-fixed text-on-tertiary-fixed px-6 py-3 rounded-DEFAULT text-label-md font-label-md hover:bg-tertiary-fixed-dim transition-colors">
 View Book
 </a>
 </div>
